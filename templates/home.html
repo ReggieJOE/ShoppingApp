@@ -82,7 +82,7 @@
         <!-- Quick Stats -->
         <div class="card mt-4">
             <div class="card-body stats-card">
-                <div class="stats-number">{{ featured_products.count }}+</div>
+                <div class="stats-number">{{ featured_products|length }}+</div>
                 <div class="text-muted">Premium Products</div>
             </div>
         </div>
@@ -91,7 +91,9 @@
     <!-- Featured Products -->
     <div class="col-md-9">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="mb-0">Featured Products</h2>
+            <h2 class="mb-0">
+                {% if rec_source == 'personalised' %}Recommended for you{% else %}Trending now{% endif %}
+            </h2>
             <a href="{% url 'product_list' %}" class="btn btn-outline-primary">
                 View All <i class="fas fa-arrow-right ms-1"></i>
             </a>

@@ -7,6 +7,7 @@ from .models import Product, Category, Cart, CartItem, Order, OrderItem
 from .forms import UserRegisterForm, CheckoutForm, ProductForm
 from django.contrib.auth import logout as auth_logout
 from django.db.models import Sum, Count, Max, Q
+from .recommendations import get_recommendations
 from django.utils import timezone
 from datetime import timedelta
 from django.contrib.auth.models import User
@@ -19,16 +20,17 @@ def home(request):
     categories = Category.objects.all()
 
     # Get featured products without duplicates
-    featured_products = Product.objects.filter(stock__gt=0).distinct()[:8]
+    featured_products, rec_source = get_recommendations(request.user)
 
     # Debug info
-    print(f"DEBUG: Found {featured_products.count()} featured products")
+    print(f"DEBUG: Found {len(featured_products)} featured products")
     for product in featured_products:
         print(f"DEBUG: Product: {product.name}, ID: {product.id}")
 
     return render(request, 'home.html', {
         'categories': categories,
         'featured_products': featured_products,
+        'rec_source': rec_source,
     })
 
 
@@ -109,6 +111,7 @@ def register(request):
 def view_cart(request):
     cart, created = Cart.objects.get_or_create(user=request.user)
     return (render(request, 'cart.html', {'cart': cart}))
+
 
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
@@ -347,40 +350,36 @@ def customer_list(request):
     return render(request, 'admin/customer_list.html', context)
 
 
-# FIXED: Added the missing order_history view
 @login_required
 @staff_required
 def order_history(request):
     """View all orders in the system (no user_id required)"""
     try:
-        # Debug: Let's see what's available
-        print("DEBUG: Starting order_history view")
+        print("DEBUG: order_history view started")
 
-        # Try different approaches to find the correct related name
+        # Start with all orders
         orders = Order.objects.select_related('user').order_by('-created_at')
+        print(f"DEBUG: Initial orders count: {orders.count()}")
 
-        # Debug: Check the first order to see its structure
-        if orders.exists():
-            first_order = orders.first()
-            print(f"DEBUG: First order ID: {first_order.id}")
-            print(f"DEBUG: Order attributes: {dir(first_order)}")
+        # Debug: Check what GET parameters are available
+        print(f"DEBUG: GET parameters: {dict(request.GET)}")
 
-            # Try to access order items
-            try:
-                items = first_order.items.all()
-                print(f"DEBUG: Found items using 'items': {items.count()}")
-            except AttributeError:
-                print("DEBUG: 'items' relation not found")
+        # FIXED: Check for status filter - use correct syntax
+        status_filter = request.GET.get('status')
+        print(f"DEBUG: Status filter value: {status_filter}")
 
-            try:
-                items = first_order.orderitem_set.all()
-                print(f"DEBUG: Found items using 'orderitem_set': {items.count()}")
-            except AttributeError:
-                print("DEBUG: 'orderitem_set' relation not found")
+        if status_filter:
+            print(f"DEBUG: Applying status filter: {status_filter}")
+            # Make sure we're using the correct field name and syntax
+            orders = orders.filter(status=status_filter)
+            print(f"DEBUG: Orders after filter: {orders.count()}")
 
         # Calculate statistics
         total_orders = orders.count()
         total_revenue = orders.aggregate(total=Sum('total_amount'))['total'] or 0
+
+        print(f"DEBUG: Final orders count: {total_orders}")
+        print(f"DEBUG: Total revenue: {total_revenue}")
 
         context = {
             'orders': orders,
@@ -392,9 +391,10 @@ def order_history(request):
 
     except Exception as e:
         print(f"DEBUG: Error in order_history: {e}")
+        import traceback
+        print(f"DEBUG: Traceback: {traceback.format_exc()}")
         messages.error(request, f'Error loading order history: {str(e)}')
         return redirect('admin_dashboard')
-
 
 @login_required
 @staff_required
@@ -452,6 +452,7 @@ def admin_dashboard(request):
         messages.error(request, f'Error loading dashboard: {str(e)}')
         return redirect('home')
 
+
 @login_required
 @staff_required
 def admin_product_detail(request, product_id):
@@ -465,8 +466,8 @@ def admin_product_detail(request, product_id):
         else:
             form = ProductForm(instance=product)
         context = {
-          'product' : product,
-         'form': form,
+            'product': product,
+            'form': form,
         }
         return render(request, 'admin/product_detail.html', context)
 
@@ -532,3 +533,44 @@ def admin_product_detail(request, product_id=None):
     }
 
     return render(request, 'admin/product_detail.html', context)
+
+
+@login_required
+@staff_required
+def full_admin(request):
+    """Custom full admin interface to replace Django admin"""
+    # Get comprehensive statistics for the full admin dashboard
+    total_products = Product.objects.count()
+    total_orders = Order.objects.count()
+    total_revenue = Order.objects.aggregate(total=Sum('total_amount'))['total'] or 0
+    total_customers = User.objects.filter(is_staff=False).count()
+    total_categories = Category.objects.count()
+
+    # Recent activity
+    recent_orders = Order.objects.select_related('user').order_by('-created_at')[:10]
+    recent_users = User.objects.filter(is_staff=False).order_by('-date_joined')[:5]
+    low_stock_products = Product.objects.filter(stock__lt=10)[:5]
+
+    # System overview
+    pending_orders = Order.objects.filter(status='pending').count()
+    completed_orders = Order.objects.filter(status='completed').count()
+
+    context = {
+        # Statistics
+        'total_products': total_products,
+        'total_orders': total_orders,
+        'total_revenue': total_revenue,
+        'total_customers': total_customers,
+        'total_categories': total_categories,
+
+        # Recent activity
+        'recent_orders': recent_orders,
+        'recent_users': recent_users,
+        'low_stock_products': low_stock_products,
+
+        # System status
+        'pending_orders': pending_orders,
+        'completed_orders': completed_orders,
+    }
+
+    return render(request, 'admin/full_admin.html', context)
