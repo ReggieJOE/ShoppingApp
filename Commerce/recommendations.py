@@ -40,5 +40,12 @@ def get_recommendations(user, limit=8):
     if user.is_authenticated:
         recs = personalised_products(user, limit)
         if recs:
+            if len(recs) < limit:
+                seen = {p.id for p in recs}
+                bought = set(OrderItem.objects.filter(order__user=user)
+                             .values_list('product_id', flat=True))
+                filler = [p for p in trending_products(limit * 3)
+                          if p.id not in seen and p.id not in bought]
+                recs = recs + filler[:limit - len(recs)]
             return recs, 'personalised'
     return trending_products(limit), 'trending'
