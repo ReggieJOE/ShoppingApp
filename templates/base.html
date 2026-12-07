@@ -236,8 +236,11 @@
                         <li>
                             <hr class="dropdown-divider">
                         </li>
-                        <li><a class="dropdown-item" href="/admin/">
-                            <i class="fas fa-cog me-2"></i>Django Admin
+                        <li><a class="dropdown-item" href="{% url 'full_admin' %}">
+                            <i class="fas fa-cog me-2"></i>Full Admin
+                        </a></li>
+                        <li><a class="dropdown-item" href="/admin/" target="_blank">
+                            <i class="fas fa-external-link-alt me-2"></i>Django Admin
                         </a></li>
                     </ul>
                 </div>

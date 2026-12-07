@@ -41,8 +41,7 @@
                                         <small class="text-muted">{{ item.product.category.name }}</small>
                                         {% if item.product.calories %}
                                         <br>
-                                        <small class="text-muted"><i class="fas fa-fire me-1"></i>{{
-                                            item.product.calories }} cal</small>
+                                        <small class="text-muted"><i class="fas fa-fire me-1"></i>{{ item.product.calories }} cal</small>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -78,10 +77,13 @@
                                                                                   data-item-id="{{ item.id }}">{{ item.get_total_price }}</span></span>
                             </td>
                             <td class="text-center">
-                                <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-danger btn-sm"
-                                   onclick="return confirm('Are you sure you want to remove this item from your cart?')">
-                                    <i class="fas fa-trash"></i>
-                                </a>
+                                <form method="post" action="{% url 'remove_from_cart' item.id %}"
+                                      onsubmit="return confirm('Are you sure you want to remove this item from your cart?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                         {% endfor %}
@@ -101,7 +103,6 @@
             </div>
         </div>
 
-        <!-- Continue Shopping Section -->
         {% if cart.items.all %}
         <div class="card mt-4">
             <div class="card-body text-center">
@@ -113,7 +114,6 @@
         {% endif %}
     </div>
 
-    <!-- Order Summary -->
     {% if cart.items.all %}
     <div class="col-lg-4">
         <div class="card sticky-top" style="top: 20px;">
@@ -143,14 +143,12 @@
                     <span class="fs-4 fw-bold text-primary">GH₵ <span id="grand-total">{{ cart.get_total_price }}</span></span>
                 </div>
 
-
                 <div class="d-grid">
                     <a href="{% url 'checkout' %}" class="btn btn-success btn-lg">
                         <i class="fas fa-lock me-2"></i>Proceed to Checkout
                     </a>
                 </div>
 
-                <!-- Trust Badges -->
                 <div class="text-center mt-4">
                     <div class="row g-2">
                         <div class="col-4">
@@ -210,111 +208,87 @@
 </style>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Calculate tax and update totals
-    function updateTotals() {
-        const subtotal = parseFloat('{{ cart.get_total_price }}') || 0;
-        const tax = subtotal * 0.03; // 3% tax
-        const grandTotal = subtotal + tax;
+    document.addEventListener('DOMContentLoaded', function() {
+        function updateTotals() {
+            const subtotal = parseFloat('{{ cart.get_total_price }}') || 0;
+            const tax = subtotal * 0.03;
+            const grandTotal = subtotal + tax;
 
-        const taxElement = document.getElementById('tax');
-        const grandTotalElement = document.getElementById('grand-total');
+            const taxElement = document.getElementById('tax');
+            const grandTotalElement = document.getElementById('grand-total');
 
-        if (taxElement) {
-            taxElement.textContent = tax.toFixed(2);
+            if (taxElement) taxElement.textContent = tax.toFixed(2);
+            if (grandTotalElement) grandTotalElement.textContent = grandTotal.toFixed(2);
         }
-        if (grandTotalElement) {
-            grandTotalElement.textContent = grandTotal.toFixed(2);
-        }
-    }
 
-    // Quantity button handlers
-    document.querySelectorAll('.quantity-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            const action = this.getAttribute('data-action');
-            const form = this.closest('form');
-            const input = form.querySelector('.quantity-input');
-            let quantity = parseInt(input.value);
-            const maxQuantity = parseInt(input.getAttribute('max'));
+        document.querySelectorAll('.quantity-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const action = this.getAttribute('data-action');
+                const form = this.closest('form');
+                const input = form.querySelector('.quantity-input');
+                let quantity = parseInt(input.value);
+                const maxQuantity = parseInt(input.getAttribute('max'));
 
-            if (action === 'increase') {
-                quantity = Math.min(quantity + 1, maxQuantity);
-            } else if (action === 'decrease') {
-                quantity = Math.max(quantity - 1, 1);
-            }
+                if (action === 'increase') {
+                    quantity = Math.min(quantity + 1, maxQuantity);
+                } else if (action === 'decrease') {
+                    quantity = Math.max(quantity - 1, 1);
+                }
 
-            input.value = quantity;
-
-            // Submit form automatically
-            form.submit();
+                input.value = quantity;
+                form.submit();
+            });
         });
-    });
 
-    // Update item total when quantity changes
-    document.querySelectorAll('.quantity-input').forEach(input => {
-        input.addEventListener('change', function() {
-            const itemId = this.getAttribute('data-item-id');
-            const form = this.closest('form');
-
-            // Find the price for this item (you might need to store this in a data attribute)
-            const priceText = this.closest('tr').querySelector('.text-primary').textContent;
-            const price = parseFloat(priceText.replace('GH₵ ', '')) || 0;
-            const quantity = parseInt(this.value);
-            const total = price * quantity;
-
-            // Update the item total display - FIXED THIS LINE
-            const itemTotalElement = document.querySelector('.item-total[data-item-id="' + itemId + '"]');
-            if (itemTotalElement) {
-                itemTotalElement.textContent = total.toFixed(2);
-            }
-
-            updateTotals();
-        });
-    });
-
-    // Real-time quantity update without page reload (optional enhancement)
-    document.querySelectorAll('.quantity-input').forEach(input => {
-        let timeout = null;
-
-        input.addEventListener('input', function() {
-            clearTimeout(timeout);
-            timeout = setTimeout(() => {
+        document.querySelectorAll('.quantity-input').forEach(input => {
+            input.addEventListener('change', function() {
                 const itemId = this.getAttribute('data-item-id');
                 const priceText = this.closest('tr').querySelector('.text-primary').textContent;
                 const price = parseFloat(priceText.replace('GH₵ ', '')) || 0;
-                const quantity = parseInt(this.value) || 0;
+                const quantity = parseInt(this.value);
                 const total = price * quantity;
 
-                // Update the item total display - FIXED THIS LINE
                 const itemTotalElement = document.querySelector('.item-total[data-item-id="' + itemId + '"]');
-                if (itemTotalElement) {
-                    itemTotalElement.textContent = total.toFixed(2);
-                }
+                if (itemTotalElement) itemTotalElement.textContent = total.toFixed(2);
 
-                // Update subtotal and grand total
-                let newSubtotal = 0;
-                document.querySelectorAll('.item-total').forEach(element => {
-                    newSubtotal += parseFloat(element.textContent) || 0;
-                });
-
-                const subtotalElement = document.getElementById('subtotal');
-                const grandTotalElement = document.getElementById('grand-total');
-                const tax = newSubtotal * 0.03;
-                const grandTotal = newSubtotal + tax;
-
-                if (subtotalElement) subtotalElement.textContent = newSubtotal.toFixed(2);
-                if (grandTotalElement) grandTotalElement.textContent = grandTotal.toFixed(2);
-
-                // Update tax
-                const taxElement = document.getElementById('tax');
-                if (taxElement) taxElement.textContent = tax.toFixed(2);
-
-            }, 500); // Delay to prevent too many updates
+                updateTotals();
+            });
         });
-    });
 
-    // Initial calculation
-    updateTotals();
-});
+        document.querySelectorAll('.quantity-input').forEach(input => {
+            let timeout = null;
+
+            input.addEventListener('input', function() {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    const itemId = this.getAttribute('data-item-id');
+                    const priceText = this.closest('tr').querySelector('.text-primary').textContent;
+                    const price = parseFloat(priceText.replace('GH₵ ', '')) || 0;
+                    const quantity = parseInt(this.value) || 0;
+                    const total = price * quantity;
+
+                    const itemTotalElement = document.querySelector('.item-total[data-item-id="' + itemId + '"]');
+                    if (itemTotalElement) itemTotalElement.textContent = total.toFixed(2);
+
+                    let newSubtotal = 0;
+                    document.querySelectorAll('.item-total').forEach(element => {
+                        newSubtotal += parseFloat(element.textContent) || 0;
+                    });
+
+                    const subtotalElement = document.getElementById('subtotal');
+                    const grandTotalElement = document.getElementById('grand-total');
+                    const taxElement = document.getElementById('tax');
+                    const tax = newSubtotal * 0.03;
+                    const grandTotal = newSubtotal + tax;
+
+                    if (subtotalElement) subtotalElement.textContent = newSubtotal.toFixed(2);
+                    if (grandTotalElement) grandTotalElement.textContent = grandTotal.toFixed(2);
+                    if (taxElement) taxElement.textContent = tax.toFixed(2);
+                }, 500);
+            });
+        });
+
+        updateTotals();
+    });
 </script>
 {% endblock %}
