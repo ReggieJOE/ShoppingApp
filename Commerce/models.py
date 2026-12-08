@@ -72,3 +72,29 @@ class OrderItem(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
+
+class ABEvent(models.Model):
+    VARIANT_CHOICES = [
+        ('control', 'Control (Trending)'),
+        ('treatment', 'Treatment (Personalised)'),
+    ]
+    EVENT_CHOICES = [
+        ('impression', 'Home Impression'),
+        ('add_to_cart', 'Add to Cart'),
+        ('purchase', 'Purchase'),
+    ]
+
+    variant = models.CharField(max_length=20, choices=VARIANT_CHOICES, db_index=True)
+    event_type = models.CharField(max_length=20, choices=EVENT_CHOICES, db_index=True)
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+    session_key = models.CharField(max_length=40, blank=True, default='')
+    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['variant', 'event_type']),
+        ]
+
+    def __str__(self):
+        return f'{self.variant}:{self.event_type} ({self.created_at:%Y-%m-%d %H:%M})'

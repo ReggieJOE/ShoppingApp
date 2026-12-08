@@ -1,5 +1,7 @@
 from decimal import Decimal
-
+from django.core.cache import cache
+from django.test import override_settings
+from .models import ABEvent
 from django.contrib.auth.models import AnonymousUser, User
 from django.test import TestCase
 from django.urls import reverse
@@ -130,3 +132,42 @@ class RecommendationTests(TestCase):
         recs, _ = get_recommendations(self.user)
         self.assertEqual(len(recs), 8)
         self.assertEqual(len({p.id for p in recs}), 8)
+
+
+
+class PerformanceAndTier2Tests(TestCase):
+    def setUp(self):
+        self.cat = Category.objects.create(name='Electronics')
+        self.p1 = Product.objects.create(
+            name='Alpha Phone', description='Fast phone', price=500, stock=10, category=self.cat
+        )
+        self.p2 = Product.objects.create(
+            name='Beta Laptop', description='Light laptop', price=1200, stock=5, category=self.cat
+        )
+        self.user = User.objects.create_user(username='alice', password='Password123!')
+
+    def test_perf_middleware_sets_headers_and_logs_impression(self):
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('X-Response-Time-Ms', response)
+        self.assertIn('X-Memory-RSS-MB', response)
+        self.assertIn('X-AB-Variant', response)
+        self.assertEqual(ABEvent.objects.filter(event_type='impression').count(), 1)
+
+    @override_settings(CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}})
+    def test_recommendations_cache_miss_then_hit(self):
+        cache.clear()
+        first = self.client.get(reverse('home'))
+        second = self.client.get(reverse('home'))
+        self.assertEqual(first['X-Rec-Cache'], 'MISS')
+        self.assertEqual(second['X-Rec-Cache'], 'HIT')
+
+    def test_product_search_and_sort(self):
+        res = self.client.get(reverse('product_list'), {'q': 'Laptop', 'sort': 'price_asc'})
+        self.assertContains(res, 'Beta Laptop')
+        self.assertNotContains(res, 'Alpha Phone')
+
+    def test_my_orders_requires_login_and_loads(self):
+        self.assertEqual(self.client.get(reverse('my_orders')).status_code, 302)
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(reverse('my_orders')).status_code, 200)

@@ -29,4 +29,11 @@ urlpatterns = [
     path('dashboard/products/', views.admin_products, name='admin_products'),
     path('dashboard/products/<int:product_id>/', views.admin_product_detail, name='admin_product_detail'),
     path('dashboard/products/add/', views.admin_product_detail, name='admin_product_add'),
+    path('dashboard/full_admin/', views.full_admin, name='full_admin'),
+
+    path('account/profile/', views.customer_profile, name='customer_profile'),
+    path('account/orders/', views.my_orders, name='my_orders'),
+    path('info/<slug:slug>/', views.info_page, name='info_page'),
+    path('dashboard/experiments/', views.ab_experiments_dashboard, name='ab_experiments'),
+    path('dashboard/products/<int:product_id>/delete/', views.admin_product_delete, name='admin_product_delete'),
 ]

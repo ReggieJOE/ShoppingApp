@@ -28,7 +28,24 @@
 
     <div class="col-md-9">
         <h2>{% if category %}{{ category.name }}{% else %}All Products{% endif %}</h2>
-
+        <!-- Search & Sort Toolbar -->
+        <form method="get" class="row g-2 mb-4">
+            <div class="col-md-7">
+                <input type="search" name="q" value="{{ query }}" class="form-control"
+                       placeholder="Search products by name or description...">
+            </div>
+            <div class="col-md-3">
+                <select name="sort" class="form-select" onchange="this.form.submit()">
+                    <option value="newest" >{% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                    <option value="price_asc"> {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc"> {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="name" >{% if sort == 'name' %}selected{% endif %}>Name: A–Z</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
         <div class="row">
             {% for product in products %}
             <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
@@ -83,6 +100,27 @@
             </div>
             {% endfor %}
         </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Product pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&sort={{ sort }}">Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&sort={{ sort }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

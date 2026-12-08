@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}A/B Experiments - ReggieMercy{% endblock %}
+{% block content %}
+<h2 class="mb-4">Recommendation A/B Test Results</h2>
+<div class="row">
+    {% for row in summary %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">{{ row.label }}</h5></div>
+            <div class="card-body">
+                <p>Home Impressions: <strong>{{ row.impressions }}</strong></p>
+                <p>Add to Carts: <strong>{{ row.add_to_carts }}</strong> ({{ row.atc_rate }}%)</p>
+                <p class="mb-0">Purchases: <strong>{{ row.purchases }}</strong> ({{ row.conv_rate }}%)</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

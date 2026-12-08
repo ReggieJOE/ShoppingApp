@@ -10,6 +10,9 @@ from django.db import transaction
 from django.db.models import Count, Max, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.core.paginator import Paginator
+from .models import ABEvent, Cart, CartItem, Category, Order, OrderItem, Product
+from .recommendations import get_ab_recommendations, invalidate_recommendations
 
 from .forms import CheckoutForm, ProductForm, UserRegisterForm
 from .models import Cart, CartItem, Category, Order, OrderItem, Product
@@ -35,32 +38,66 @@ def staff_required(function):
 
 def home(request):
     categories = Category.objects.all()
-    featured_products, rec_source = get_recommendations(request.user)
+    featured_products, rec_source, ab_variant, cache_hit = get_ab_recommendations(request, limit=8)
+
+    request.ab_variant = ab_variant
+    request.rec_cache_hit = cache_hit
+    request.session['ab_variant'] = ab_variant
+
+    ABEvent.objects.create(
+        variant=ab_variant,
+        event_type='impression',
+        user=request.user if request.user.is_authenticated else None,
+        session_key=request.session.session_key or '',
+    )
+
+    total_products = Product.objects.filter(stock__gt=0).count()
 
     return render(request, 'home.html', {
         'categories': categories,
         'featured_products': featured_products,
         'rec_source': rec_source,
+        'ab_variant': ab_variant,
+        'total_products': total_products,
     })
 
 
 def product_list(request, category_id=None):
     category = None
     categories = Category.objects.all()
-    products = Product.objects.filter(stock__gt=0)
+    products = Product.objects.filter(stock__gt=0).select_related('category')
 
     if category_id:
         category = get_object_or_404(Category, id=category_id)
         products = products.filter(category=category)
 
-    products = products.distinct()
+    query = request.GET.get('q', '').strip()
+    if query:
+        products = products.filter(
+            Q(name__icontains=query) | Q(description__icontains=query)
+        )
+
+    sort = request.GET.get('sort', 'newest')
+    sort_map = {
+        'newest': '-id',
+        'price_asc': 'price',
+        'price_desc': '-price',
+        'name': 'name',
+    }
+    products = products.order_by(sort_map.get(sort, '-id')).distinct()
+
+    paginator = Paginator(products, 12)
+    page_obj = paginator.get_page(request.GET.get('page'))
 
     return render(request, 'product_list.html', {
-        'products': products,
+        'products': page_obj,
+        'page_obj': page_obj,
         'categories': categories,
         'category': category,
+        'query': query,
+        'sort': sort,
+        'total_products': Product.objects.filter(stock__gt=0).count(),
     })
-
 
 def product_detail(request, product_id):
     product = get_object_or_404(Product, id=product_id)
@@ -119,6 +156,16 @@ def add_to_cart(request, product_id):
             return redirect('view_cart')
         item.quantity += 1
         item.save()
+
+    variant = request.session.get('ab_variant')
+    if variant in ('control', 'treatment'):
+        ABEvent.objects.create(
+            variant=variant,
+            event_type='add_to_cart',
+            user=request.user,
+            session_key=request.session.session_key or '',
+            product=product,
+    )
 
     messages.success(request, f'{product.name} added to cart!')
     return redirect('view_cart')
@@ -206,7 +253,15 @@ def checkout(request):
                         product.save(update_fields=['stock'])
 
                     cart.items.all().delete()
-
+                invalidate_recommendations(user_id=request.user.id)
+                variant = request.session.get('ab_variant')
+                if variant in ('control', 'treatment'):
+                    ABEvent.objects.create(
+                         variant=variant,
+                         event_type='purchase',
+                         user=request.user,
+                        session_key=request.session.session_key or '',
+    )
                 messages.success(request, 'Order placed successfully!')
                 return redirect('order_success', order_id=order.id)
 
@@ -390,6 +445,7 @@ def admin_product_detail(request, product_id=None):
         form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             saved_product = form.save()
+            invalidate_recommendations()
             action = 'updated' if product_id else 'created'
             messages.success(request, f'Product "{saved_product.name}" {action} successfully!')
             return redirect('admin_products')
@@ -410,6 +466,7 @@ def admin_product_delete(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     product_name = product.name
     product.delete()
+    invalidate_recommendations()
     messages.success(request, f'Product "{product_name}" deleted successfully.')
     return redirect('admin_products')
 
@@ -431,3 +488,94 @@ def full_admin(request):
         'completed_orders': Order.objects.filter(status='completed').count(),
     }
     return render(request, 'admin/full_admin.html', context)
+
+@login_required
+def customer_profile(request):
+    if request.method == 'POST':
+        request.user.first_name = request.POST.get('first_name', '').strip()
+        request.user.last_name = request.POST.get('last_name', '').strip()
+        request.user.email = request.POST.get('email', '').strip()
+        request.user.save(update_fields=['first_name', 'last_name', 'email'])
+        messages.success(request, 'Profile updated successfully.')
+        return redirect('customer_profile')
+
+    orders = Order.objects.filter(user=request.user)
+    return render(request, 'profile.html', {
+        'total_orders': orders.count(),
+        'total_spent': orders.aggregate(total=Sum('total_amount'))['total'] or 0,
+    })
+
+
+@login_required
+def my_orders(request):
+    orders = (
+        Order.objects.filter(user=request.user)
+        .prefetch_related('items__product')
+        .order_by('-created_at')
+    )
+    return render(request, 'my_orders.html', {'orders': orders})
+
+
+INFO_PAGES = {
+    'about': (
+        'About ReggieMercy',
+        'ReggieMercy is a Ghana-based online storefront delivering electronics, fashion, '
+        'groceries, and everyday essentials with fast local fulfilment and personalised recommendations.',
+    ),
+    'contact': (
+        'Contact Us',
+        'Reach our support team in Accra via support@reggiemercy.com or +233 30 000 0000 '
+        'Monday to Saturday, 8:00 AM – 6:00 PM GMT.',
+    ),
+    'shipping': (
+        'Shipping Information',
+        'Orders over GH₵ 50 qualify for free delivery within Greater Accra. '
+        'Standard nationwide delivery takes 1–3 business days.',
+    ),
+    'returns': (
+        'Returns & Refunds',
+        'Unused items in original packaging may be returned within 30 days of delivery '
+        'for a full refund or exchange.',
+    ),
+    'privacy': (
+        'Privacy Policy',
+        'We use your account details and order history strictly to fulfil orders and personalise '
+        'your shopping experience. We never sell personal data to third parties.',
+    ),
+    'terms': (
+        'Terms of Service',
+        'All prices are listed in Ghana Cedis (GH₵). Stock is reserved at checkout and orders '
+        'are confirmed once payment or cash-on-delivery verification is completed.',
+    ),
+}
+
+
+def info_page(request, slug):
+    if slug not in INFO_PAGES:
+        from django.http import Http404
+        raise Http404('Page not found')
+    title, body = INFO_PAGES[slug]
+    return render(request, 'info_page.html', {'page_title': title, 'page_body': body})
+
+
+@login_required
+@staff_required
+def ab_experiments_dashboard(request):
+    """Staff summary of Control vs. Treatment recommendation performance."""
+    summary = []
+    for variant, label in ABEvent.VARIANT_CHOICES:
+        impressions = ABEvent.objects.filter(variant=variant, event_type='impression').count()
+        add_to_carts = ABEvent.objects.filter(variant=variant, event_type='add_to_cart').count()
+        purchases = ABEvent.objects.filter(variant=variant, event_type='purchase').count()
+        atc_rate = (add_to_carts / impressions * 100) if impressions else 0
+        conv_rate = (purchases / impressions * 100) if impressions else 0
+        summary.append({
+            'variant': variant,
+            'label': label,
+            'impressions': impressions,
+            'add_to_carts': add_to_carts,
+            'purchases': purchases,
+            'atc_rate': round(atc_rate, 2),
+            'conv_rate': round(conv_rate, 2),
+        })
+    return render(request, 'admin/ab_experiments.html', {'summary': summary})

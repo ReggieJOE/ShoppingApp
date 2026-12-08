@@ -1,0 +1,414 @@
+[
+{
+  "model": "Commerce.category",
+  "pk": 16,
+  "fields": {
+    "name": "Electronics",
+    "description": "Latest gadgets and electronic devices"
+  }
+},
+{
+  "model": "Commerce.category",
+  "pk": 17,
+  "fields": {
+    "name": "Fashion",
+    "description": "Clothing, shoes and accessories"
+  }
+},
+{
+  "model": "Commerce.category",
+  "pk": 18,
+  "fields": {
+    "name": "Groceries",
+    "description": "Fresh food and household essentials"
+  }
+},
+{
+  "model": "Commerce.category",
+  "pk": 19,
+  "fields": {
+    "name": "Home & Kitchen",
+    "description": "Furniture, decor and kitchenware"
+  }
+},
+{
+  "model": "Commerce.category",
+  "pk": 20,
+  "fields": {
+    "name": "Sports",
+    "description": "Sports equipment and outdoor gear"
+  }
+},
+{
+  "model": "Commerce.category",
+  "pk": 21,
+  "fields": {
+    "name": "Others",
+    "description": "Services and Goods readily available at your convenience"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 101,
+  "fields": {
+    "name": "iPhone 15 Pro",
+    "description": "Latest Apple iPhone with A17 Pro chip, titanium design, and advanced camera system.",
+    "price": "676.99",
+    "category": 16,
+    "image": "products/iphone_15_OwURC9p.jpg",
+    "calories": null,
+    "stock": 14,
+    "created_at": "2025-10-10T17:02:52.519Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 102,
+  "fields": {
+    "name": "Samsung Galaxy S24",
+    "description": "Powerful Android smartphone with AI features, 200MP camera.",
+    "price": "849.99",
+    "category": 16,
+    "image": "products/samsung_galaxy_5TerwPY.jpg",
+    "calories": null,
+    "stock": 24,
+    "created_at": "2025-10-10T17:02:52.544Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 103,
+  "fields": {
+    "name": "MacBook Air M3",
+    "description": "13-inch laptop with Apple M3 chip, 8GB RAM, 256GB SSD.",
+    "price": "1099.99",
+    "category": 16,
+    "image": "products/macbook_A9sqdcM.jpg",
+    "calories": null,
+    "stock": 15,
+    "created_at": "2025-10-10T17:02:52.569Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 104,
+  "fields": {
+    "name": "Sony WH-1000XM5",
+    "description": "Industry-leading noise canceling headphones with 30-hour battery life.",
+    "price": "399.99",
+    "category": 16,
+    "image": "products/sony_mx_qdcjSK7.jpg",
+    "calories": null,
+    "stock": 40,
+    "created_at": "2025-10-10T17:02:52.602Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 105,
+  "fields": {
+    "name": "iPad Air",
+    "description": "10.9-inch Liquid Retina display, M1 chip, 64GB storage.",
+    "price": "599.99",
+    "category": 16,
+    "image": "products/ipad_air_YJT3Rf9.jpg",
+    "calories": null,
+    "stock": 19,
+    "created_at": "2025-10-10T17:02:52.627Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 106,
+  "fields": {
+    "name": "Classic White Sneakers",
+    "description": "Versatile white leather sneakers with comfortable cushioning.",
+    "price": "89.99",
+    "category": 17,
+    "image": "products/whte_sneakers.jpg",
+    "calories": null,
+    "stock": 49,
+    "created_at": "2025-10-10T17:02:52.653Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 107,
+  "fields": {
+    "name": "Denim Jacket",
+    "description": "Medium wash denim jacket with classic fit.",
+    "price": "65.99",
+    "category": 17,
+    "image": "products/Jacket_9aZzP1W.jpg",
+    "calories": null,
+    "stock": 35,
+    "created_at": "2025-10-10T17:02:52.689Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 108,
+  "fields": {
+    "name": "Cotton T-Shirt Pack",
+    "description": "Pack of 3 basic cotton t-shirts in assorted colors. Soft, breathable fabric with crew neck design.",
+    "price": "24.99",
+    "category": 17,
+    "image": "products/Tshirt_AfjwFE0.jpg",
+    "calories": null,
+    "stock": 99,
+    "created_at": "2025-10-10T17:02:52.714Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 109,
+  "fields": {
+    "name": "Running Shoes",
+    "description": "Lightweight running shoes with responsive cushioning and breathable mesh upper. Ideal for jogging and gym workouts.",
+    "price": "119.99",
+    "category": 17,
+    "image": "products/running_shoe_Svi0dJM.jpg",
+    "calories": null,
+    "stock": 40,
+    "created_at": "2025-10-10T17:02:52.734Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 110,
+  "fields": {
+    "name": "Winter Parka",
+    "description": "Water-resistant winter coat with faux fur hood. Insulated with thermal padding to keep you warm in cold weather.",
+    "price": "199.99",
+    "category": 17,
+    "image": "products/winter_parker_3qfEmL5.jpg",
+    "calories": null,
+    "stock": 25,
+    "created_at": "2025-10-10T17:02:52.755Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 111,
+  "fields": {
+    "name": "Organic Bananas",
+    "description": "Fresh organic bananas, rich in potassium and perfect for smoothies, baking, or healthy snacks.",
+    "price": "0.99",
+    "category": 18,
+    "image": "products/banana_tagc2hP.jpg",
+    "calories": 105,
+    "stock": 200,
+    "created_at": "2025-10-10T17:02:52.779Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 112,
+  "fields": {
+    "name": "Free-Range Eggs",
+    "description": "Dozen large free-range eggs from humanely raised chickens. Perfect for breakfast, baking, and cooking.",
+    "price": "4.99",
+    "category": 18,
+    "image": "products/eggs_MSHSmqU.jpg",
+    "calories": 70,
+    "stock": 80,
+    "created_at": "2025-10-10T17:02:52.802Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 113,
+  "fields": {
+    "name": "Whole Wheat Bread",
+    "description": "Freshly baked whole wheat bread with no artificial preservatives. High in fiber and perfect for sandwiches.",
+    "price": "3.49",
+    "category": 18,
+    "image": "products/wheat_bread_UXCefEI.jpg",
+    "calories": 80,
+    "stock": 60,
+    "created_at": "2025-10-10T17:02:52.826Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 114,
+  "fields": {
+    "name": "Fresh Salmon Fillet",
+    "description": "Atlantic salmon fillet, rich in omega-3 fatty acids. Perfect for grilling, baking, or pan-searing.",
+    "price": "12.99",
+    "category": 18,
+    "image": "products/salmon_fillet_toDBjmY.jpg",
+    "calories": 206,
+    "stock": 30,
+    "created_at": "2025-10-10T17:02:52.852Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 115,
+  "fields": {
+    "name": "Organic Spinach",
+    "description": "Fresh organic spinach leaves, packed with iron and vitamins. Great for salads, smoothies, and cooking.",
+    "price": "2.99",
+    "category": 18,
+    "image": "products/spinach_n6vH35J.jpg",
+    "calories": 23,
+    "stock": 75,
+    "created_at": "2025-10-10T17:02:52.877Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 116,
+  "fields": {
+    "name": "Non-Stick Cookware Set",
+    "description": "10-piece non-stick cookware set including pots, pans, and utensils. Dishwasher safe and oven safe up to 350°F.",
+    "price": "149.99",
+    "category": 19,
+    "image": "products/non_stick_cooking_set_BD0pCsB.jpg",
+    "calories": null,
+    "stock": 20,
+    "created_at": "2025-10-10T17:02:52.903Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 117,
+  "fields": {
+    "name": "Memory Foam Pillow",
+    "description": "Queen-size memory foam pillow that contours to your head and neck. Hypoallergenic and machine washable.",
+    "price": "39.99",
+    "category": 19,
+    "image": "products/pillow_lELVv8k.jpg",
+    "calories": null,
+    "stock": 45,
+    "created_at": "2025-10-10T17:02:52.926Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 118,
+  "fields": {
+    "name": "Ceramic Dinner Set",
+    "description": "16-piece ceramic dinner set for 4 people. Includes dinner plates, salad plates, bowls, and mugs. Microwave and dishwasher safe.",
+    "price": "79.99",
+    "category": 19,
+    "image": "products/dinner_set_le0XjIL.jpg",
+    "calories": null,
+    "stock": 30,
+    "created_at": "2025-10-10T17:02:52.949Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 119,
+  "fields": {
+    "name": "Air Purifier",
+    "description": "HEPA air purifier for rooms up to 500 sq ft. Removes 99.97% of dust, pollen, and airborne particles.",
+    "price": "129.99",
+    "category": 19,
+    "image": "products/air_purifier_e5d4Pkc.jpg",
+    "calories": null,
+    "stock": 15,
+    "created_at": "2025-10-10T17:02:52.974Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 120,
+  "fields": {
+    "name": "Desk Lamp",
+    "description": "LED desk lamp with adjustable brightness and color temperature. USB charging port and touch controls.",
+    "price": "34.99",
+    "category": 19,
+    "image": "products/desk_lamp_HOBRCbZ.jpg",
+    "calories": null,
+    "stock": 50,
+    "created_at": "2025-10-10T17:02:53.006Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 121,
+  "fields": {
+    "name": "Yoga Mat",
+    "description": "Non-slip yoga mat with carrying strap. Extra thick for comfort during yoga, pilates, and floor exercises.",
+    "price": "29.99",
+    "category": 20,
+    "image": "products/yoga_mat_A9KHhY7.jpg",
+    "calories": null,
+    "stock": 60,
+    "created_at": "2025-10-10T17:02:53.029Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 122,
+  "fields": {
+    "name": "Dumbbell Set",
+    "description": "Adjustable dumbbell set with 5-25kg weight range. Perfect for home workouts and strength training.",
+    "price": "89.99",
+    "category": 20,
+    "image": "products/dumbell_set_njGDeo4.jpg",
+    "calories": null,
+    "stock": 25,
+    "created_at": "2025-10-10T17:02:53.053Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 123,
+  "fields": {
+    "name": "Running Watch",
+    "description": "GPS running watch with heart rate monitoring, activity tracking, and smartphone notifications.",
+    "price": "199.99",
+    "category": 20,
+    "image": "products/running_watch_wK1DUBq.jpg",
+    "calories": null,
+    "stock": 20,
+    "created_at": "2025-10-10T17:02:53.077Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 124,
+  "fields": {
+    "name": "Basketball",
+    "description": "Official size basketball with durable rubber construction. Ideal for indoor and outdoor play.",
+    "price": "24.99",
+    "category": 20,
+    "image": "products/basketball_V5cER9W.jpg",
+    "calories": null,
+    "stock": 40,
+    "created_at": "2025-10-10T17:02:53.101Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 125,
+  "fields": {
+    "name": "Camping Tent",
+    "description": "4-person camping tent with waterproof rainfly and ventilation windows. Easy setup in 10 minutes.",
+    "price": "129.99",
+    "category": 20,
+    "image": "products/camping_tent_gF3G05D.jpg",
+    "calories": null,
+    "stock": 15,
+    "created_at": "2025-10-10T17:02:53.126Z"
+  }
+},
+{
+  "model": "Commerce.product",
+  "pk": 151,
+  "fields": {
+    "name": "Airtime",
+    "description": "Buy as much airtime from our ISP , MTN",
+    "price": "5.00",
+    "category": 21,
+    "image": "products/Gold_and_Black_Modern_Happy_Birthday_Flyer.png",
+    "calories": null,
+    "stock": 6,
+    "created_at": "2025-10-17T07:20:14.937Z"
+  }
+}
+]

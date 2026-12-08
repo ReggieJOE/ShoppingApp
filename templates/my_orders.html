@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}My Orders - ReggieMercy{% endblock %}
+{% block content %}
+<h2 class="mb-4">My Order History</h2>
+{% for order in orders %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Order #{{ order.id }} · {{ order.created_at|date:"M d, Y H:i" }}</span>
+        <span class="badge bg-light text-dark text-uppercase">{{ order.status }}</span>
+    </div>
+    <div class="card-body">
+        <ul class="list-group list-group-flush mb-3">
+            {% for item in order.items.all %}
+            <li class="list-group-item d-flex justify-content-between">
+                <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                <strong>GH₵ {{ item.price }}</strong>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="d-flex justify-content-between">
+            <span class="text-muted">Shipping: {{ order.shipping_address }}</span>
+            <strong class="text-primary fs-5">Total: GH₵ {{ order.total_amount }}</strong>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">You have not placed any orders yet. <a href="{% url 'product_list' %}">Start shopping</a>.</div>
+{% endfor %}
+{% endblock %}
